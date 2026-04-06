@@ -15,19 +15,34 @@ from datetime import datetime
 WEBHOOK_URL = "https://discord.com/api/webhooks/1488793084434317332/CnGZdQrzLbLuSFd5eGpsZuOt8LlDD78AbHGND0hQ1r5vmI4qa9gQnBZ5IPeboZMx9ayt"
 # =================================================
 
+def is_ios_device(device_id):
+    """Kiểm tra thiết bị iOS dựa trên format UUID (ví dụ: C75D845E-86F9-4A83-8319-F551940E0F8C)."""
+    return bool(re.match(r'^[A-F0-9]{8}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{12}$', device_id, re.IGNORECASE))
+
 def get_safe_name(device_id):
     """Chuyển ID thiết bị thành tên thư mục hợp lệ."""
     return device_id.replace(":", "_").replace("-", "_").replace(".", "_")
 
 def get_unique_port(device_id):
-    """Tạo một cổng driver duy nhất dựa trên device_id (7001, 7002, ...)."""
-    port_match = re.search(r"\d+", device_id)
-    if port_match:
-        # Lấy 2 số cuối của port emulator (ví dụ 5554 -> 54) và cộng vào 7000
+    """Tạo một cổng driver duy nhất dựa trên device_id."""
+    if is_ios_device(device_id):
+        # iOS UUID: sử dụng 2 ký tự hex đầu tiên để tạo port duy nhất
+        # Ví dụ: C75D... -> int("C7",16)=199 -> 8099, FA96... -> int("FA",16)=250 -> 8050
+        base = int(device_id[:2], 16) % 100
+        return 8000 + base
+    else:
+        # Android: Lấy 2 số cuối của port emulator
         # Ví dụ: 5554 -> 7054, 5556 -> 7056
-        base = int(port_match.group()) % 100
-        return 7000 + base
-    return 7001
+        port_match = re.search(r"\d+", device_id)
+        if port_match:
+            base = int(port_match.group()) % 100
+            return 7000 + base
+        return 7001
+
+def get_maestro_port(device_id):
+    """Tạo port gRPC riêng cho Maestro (chỉ cần cho iOS)."""
+    base = int(device_id[:2], 16) % 100
+    return 9000 + base
 
 def prepare_dirs(device_id):
     """Chuẩn bị các thư mục riêng biệt cho từng thiết bị."""
@@ -68,12 +83,13 @@ def send_notification(message, image_path=None):
 def run_maestro(app_id, device_id):
     output_dir, debug_dir = prepare_dirs(device_id)
     driver_port = get_unique_port(device_id)
-    
+    ios = is_ios_device(device_id)
+
     print(f"🚀 Maestro Guardian - CÔ LẬP HOÀN TOÀN (Sử dụng --driver-host-port):")
-    print(f"📱 Thiết bị: {device_id}")
+    print(f"📱 Thiết bị: {device_id} ({'iOS' if ios else 'Android'})")
     print(f"🆔 App ID: {app_id}")
     print(f"🔌 Driver Port: {driver_port}")
-    
+
     # 1. Dọn dẹp Maestro cũ trên thiết bị này
     print(f"🧹 Đang dừng Maestro driver cũ trên {device_id}...")
     subprocess.run(f"maestro --device {device_id} stop", shell=True, capture_output=True)
@@ -81,18 +97,34 @@ def run_maestro(app_id, device_id):
 
     # 2. Thiết lập biến môi trường
     env = os.environ.copy()
-    env["ANDROID_SERIAL"] = device_id
-    
-    # Lệnh Maestro sử dụng tham số --driver-host-port để cô lập driver hoàn toàn
-    command = (
-        f"maestro --driver-host-port {driver_port} --device {device_id} test "
-        f"-e APP_ID={app_id} "
-        f"-e DEVICE_ID={device_id} "
-        f"--test-output-dir {output_dir} "
-        f"--debug-output {debug_dir} "
-        f"--flatten-debug-output "
-        f"run_once.yaml"
-    )
+    if not ios:
+        env["ANDROID_SERIAL"] = device_id
+
+    # 3. Xây dựng lệnh Maestro tùy theo platform
+    if ios:
+        # iOS cần cả --port (gRPC) và --driver-host-port (XCTest driver) khác nhau
+        maestro_port = get_maestro_port(device_id)
+        print(f"🔌 Maestro gRPC Port: {maestro_port}")
+        command = (
+            f"maestro --device {device_id} --port {maestro_port} --driver-host-port {driver_port} test "
+            f"-e APP_ID={app_id} "
+            f"-e DEVICE_ID={device_id} "
+            f"--test-output-dir {output_dir} "
+            f"--debug-output {debug_dir} "
+            f"--flatten-debug-output "
+            f"run_once.yaml"
+        )
+    else:
+        # Android chỉ cần --driver-host-port
+        command = (
+            f"maestro --driver-host-port {driver_port} --device {device_id} test "
+            f"-e APP_ID={app_id} "
+            f"-e DEVICE_ID={device_id} "
+            f"--test-output-dir {output_dir} "
+            f"--debug-output {debug_dir} "
+            f"--flatten-debug-output "
+            f"run_once.yaml"
+        )
     
     process = subprocess.Popen(
         command, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env

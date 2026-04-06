@@ -29,16 +29,56 @@ This project is a **Maestro-based** mobile UI automation suite designed to test 
 - [Maestro CLI](https://maestro.mobile.dev/getting-started/installing-maestro) installed.
 - An Android Emulator or iOS Simulator (or physical device) connected.
 
-### Running Tests
-To run the full suite:
+### Chạy test đơn lẻ
 ```bash
+# Chạy toàn bộ suite
 maestro test main.yaml
+
+# Chạy 1 module cụ thể
+maestro test app/Daily/TC01.yaml
+
+# Chạy 1 app cụ thể trên 1 device
+python3 maestro_guardian.py <APP_ID> <DEVICE_ID>
 ```
 
-To run a specific module or flow:
+### Chạy test song song trên 2 thiết bị
+
+#### Android
 ```bash
-maestro test app/Daily/TC01.yaml
+# Yêu cầu: 2 emulator đang chạy (emulator-5554, emulator-5556)
+python3 parallel_executor.py android
 ```
+
+#### iOS
+```bash
+# Bước 1: Boot 2 iOS Simulator
+xcrun simctl boot "iPhone 17 Pro"    # UDID: C75D845E-86F9-4A83-8319-F551940E0F8C
+xcrun simctl boot "iPhone 17"        # UDID: FA967AD8-27AE-4EA6-B819-2885CD919D57
+
+# Bước 2: Xác nhận 2 simulator đã booted
+xcrun simctl list devices booted
+
+# Bước 3: Chạy test song song
+python3 parallel_executor.py ios
+```
+
+#### Cấu hình thiết bị iOS
+Nếu dùng simulator khác, sửa UDID trong `parallel_executor.py`:
+```python
+IOS_DEVICE_1 = "<UDID_SIMULATOR_1>"
+IOS_DEVICE_2 = "<UDID_SIMULATOR_2>"
+```
+Lấy UDID bằng lệnh: `xcrun simctl list devices booted`
+
+#### Lưu ý quan trọng khi chạy song song iOS
+- Mỗi instance Maestro cần **3 thứ khác nhau**: `--device` (UDID), `--port` (gRPC port), `--driver-host-port` (XCTest driver port)
+- `maestro_guardian.py` tự động phát hiện iOS/Android dựa trên format device ID và cấu hình port phù hợp
+- Nếu gặp lỗi `"only one gesture can be performed at a time"` → kiểm tra lại port chưa bị trùng
+
+#### Phân chia app giữa 2 thiết bị
+- Danh sách app iOS được chia đều trong `parallel_executor.py`: `IOS_APPS_DEVICE_1` (33 apps) và `IOS_APPS_DEVICE_2` (33 apps)
+- Danh sách app Android: `APPS_DEVICE_1` và `APPS_DEVICE_2`
+- Có thể điều chỉnh số lượng app mỗi thiết bị tùy theo nhu cầu
 
 ### Key Commands
 - **Clear App State:** `- clearState: ${output.appId}` (used in `main.yaml`)
