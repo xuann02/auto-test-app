@@ -8,11 +8,20 @@ import shutil
 import sys
 import argparse
 import time
+import socket
+import hashlib
 from datetime import datetime
 
 # ================= CONFIGURATION =================
 # 1. Cấu hình Discord Webhook
 WEBHOOK_URL = "https://discord.com/api/webhooks/1488793084434317332/CnGZdQrzLbLuSFd5eGpsZuOt8LlDD78AbHGND0hQ1r5vmI4qa9gQnBZ5IPeboZMx9ayt"
+
+# Port ranges cho từng loại
+PORT_RANGES = {
+    "ios_driver":    (8000, 8499),   # iOS XCTest driver
+    "android_driver":(7000, 7499),   # Android driver
+    "maestro_grpc":  (9000, 9499),   # iOS Maestro gRPC
+}
 # =================================================
 
 def is_ios_device(device_id):
@@ -23,26 +32,43 @@ def get_safe_name(device_id):
     """Chuyển ID thiết bị thành tên thư mục hợp lệ."""
     return device_id.replace(":", "_").replace("-", "_").replace(".", "_")
 
+def is_port_free(port):
+    """Kiểm tra port có đang trống không."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(0.5)
+        return s.connect_ex(("127.0.0.1", port)) != 0
+
+def find_free_port(preferred, port_min, port_max):
+    """Tìm port trống: ưu tiên preferred, nếu bị chiếm thì quét tuần tự từ preferred trở đi."""
+    if port_min <= preferred <= port_max and is_port_free(preferred):
+        return preferred
+    for port in range(preferred + 1, port_max + 1):
+        if is_port_free(port):
+            return port
+    for port in range(port_min, preferred):
+        if is_port_free(port):
+            return port
+    raise RuntimeError(f"Không tìm được port trống trong range {port_min}-{port_max}")
+
+def _hash_device_id(device_id, range_size):
+    """Hash toàn bộ device_id để phân bố port đều hơn, tránh collision."""
+    h = int(hashlib.md5(device_id.encode()).hexdigest(), 16)
+    return h % range_size
+
 def get_unique_port(device_id):
-    """Tạo một cổng driver duy nhất dựa trên device_id."""
+    """Tạo port driver duy nhất, tự động tìm port trống nếu bị chiếm."""
     if is_ios_device(device_id):
-        # iOS UUID: sử dụng 2 ký tự hex đầu tiên để tạo port duy nhất
-        # Ví dụ: C75D... -> int("C7",16)=199 -> 8099, FA96... -> int("FA",16)=250 -> 8050
-        base = int(device_id[:2], 16) % 100
-        return 8000 + base
+        port_min, port_max = PORT_RANGES["ios_driver"]
     else:
-        # Android: Lấy 2 số cuối của port emulator
-        # Ví dụ: 5554 -> 7054, 5556 -> 7056
-        port_match = re.search(r"\d+", device_id)
-        if port_match:
-            base = int(port_match.group()) % 100
-            return 7000 + base
-        return 7001
+        port_min, port_max = PORT_RANGES["android_driver"]
+    preferred = port_min + _hash_device_id(device_id, port_max - port_min + 1)
+    return find_free_port(preferred, port_min, port_max)
 
 def get_maestro_port(device_id):
-    """Tạo port gRPC riêng cho Maestro (chỉ cần cho iOS)."""
-    base = int(device_id[:2], 16) % 100
-    return 9000 + base
+    """Tạo port gRPC riêng cho Maestro (chỉ cần cho iOS), tự động tìm port trống."""
+    port_min, port_max = PORT_RANGES["maestro_grpc"]
+    preferred = port_min + _hash_device_id(device_id, port_max - port_min + 1)
+    return find_free_port(preferred, port_min, port_max)
 
 def prepare_dirs(device_id):
     """Chuẩn bị các thư mục riêng biệt cho từng thiết bị."""
