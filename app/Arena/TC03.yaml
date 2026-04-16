@@ -5,7 +5,8 @@ appId: ${appId}
 # button review answers
 - tapOn: Review Your Answers
 # back về màn result
-- tapOn: mst-Back
+- tapOn:
+    id: mst-Back
 
 # button Play Again
 - tapOn: Play Again
@@ -24,6 +25,10 @@ appId: ${appId}
           commands:
             - tapOn:
                 id: "mst-Answer-Correct"
+            - scrollUntilVisible:
+                element:
+                  text: "Explanation:"
+                direction: DOWN
       - runFlow: ../ClosePopup/CloseBadge.yaml
       - tapOn: "Next"
 
@@ -31,6 +36,7 @@ appId: ${appId}
     id: mst-Answer-Incorrect
 
 - assertVisible: Result
-- tapOn: mst-Back
+- tapOn:
+    id: mst-Back
 # Nếu hiển thị popup thì tắt đi
 - runFlow: ../ClosePopup/ClosePopup.yaml

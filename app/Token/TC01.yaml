@@ -1,7 +1,10 @@
 appId: ${appId}
 ---
-- launchApp
-- tapOn: "Study"
+- launchApp:
+    appId: ${appId}
+- tapOn:
+    text: "Study.*"
+    id: home-study-tab-btn
 - assertVisible:
     id: icon-Token
 - tapOn:
@@ -20,3 +23,6 @@ appId: ${appId}
 - assertVisible: |-
     4-Day Pro
     80
+
+- tapOn:
+    id: mst-Back

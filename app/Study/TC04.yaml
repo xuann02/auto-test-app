@@ -30,10 +30,12 @@ appId: ${appId}
 - runFlow: ../ClosePopup/ClosePopup.yaml
 
 # back về màn topic
-- tapOn: mst-Back
+- tapOn: 
+    id: mst-Back
 
 # Nếu hiển thị popup thì tắt đi
 - runFlow: ../ClosePopup/ClosePopup.yaml
 
 # back về màn Home
-- tapOn: mst-Back
+- tapOn: 
+    id: mst-Back

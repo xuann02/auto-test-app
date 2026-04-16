@@ -1,7 +1,10 @@
 appId: ${appId}
 ---
-- launchApp
-- tapOn: Study
+- launchApp:
+    appId: ${appId}
+- tapOn: 
+      text: "Study.*"
+      id: home-study-tab-btn
 
 # 1. Check hiển thị màn passing
 - tapOn:
@@ -29,7 +32,7 @@ appId: ${appId}
       # 4. Vào màn game
       - repeat:
           while:
-            notVisible: "Submit"
+            notVisible: "SUBMIT"
           commands:
             #  1. Scroll đảm bảo load answer
             - scrollUntilVisible:
@@ -103,7 +106,8 @@ appId: ${appId}
             - tapOn: Previous
 
       # Check icon Submit
-      - tapOn: icon-Submit
+      - tapOn: 
+          id: game-submit-btn      
       - assertVisible: SUBMIT
       - tapOn: Confirm
       # Nếu hiển thị popup thì tắt đi
@@ -138,13 +142,15 @@ appId: ${appId}
             - tapOn: "Next"
 
       # Check icon Submit
-      - tapOn: icon-Submit
+      - tapOn: 
+          id: game-submit-btn
       - assertVisible: SUBMIT
       - tapOn: Confirm
       # Nếu hiển thị popup thì tắt đi
       - runFlow: ../ClosePopup/ClosePopup.yaml
       # back về màn Passing tổng
-      - tapOn: mst-Back
+      - tapOn: 
+          id: mst-Back
 
       # Nếu hiển thị popup thì tắt đi
       - runFlow: ../ClosePopup/ClosePopup.yaml

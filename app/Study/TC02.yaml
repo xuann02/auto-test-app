@@ -1,8 +1,15 @@
 appId: ${appId}
 ---
-- launchApp
-- tapOn: Study
+- launchApp:
+    appId: ${appId}
+- tapOn: 
+      text: "Study.*"
+      id: home-study-tab-btn
 
+- swipe:
+    start: 30%, 50% # Điểm bắt đầu (tính theo % màn hình hoặc pixel)
+    end: 80%, 100%
+    
 # 2. Chọn 1 topic bất kì để làm
 # case 1: app có topic để click
 - tapOn:

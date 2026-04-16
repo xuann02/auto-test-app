@@ -8,13 +8,15 @@ appId: ${appId}
       - tapOn: Previous
 
 # click icon Submit hiển thị popup Submit
-- tapOn: icon-Submit
+- tapOn: 
+    id: game-submit-btn
 - assertVisible: SUBMIT
 - tapOn:
     text: Dismiss
 
 # click icon Back hiển thị popup Submit
-- tapOn: mst-Back
+- tapOn: 
+    id: mst-Back
 
 - assertVisible: SUBMIT
 - tapOn:

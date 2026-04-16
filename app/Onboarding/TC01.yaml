@@ -1,9 +1,10 @@
 appId: ${appId}
-# appId: com.simple.comptianetworkplus
 ---
 - launchApp:
+    appId: ${appId}
     clearState: true
 
+- waitForAnimationToEnd
 # 1. Start app
 - tapOn: Start Now
 

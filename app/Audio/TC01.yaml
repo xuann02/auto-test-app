@@ -1,7 +1,12 @@
 appId: ${appId}
 # appId: com.sima.ccna
 ---
-- launchApp
+- launchApp:
+    appId: ${appId}
+- tapOn: 
+      text: "Study.*"
+      id: home-study-tab-btn
+- waitForAnimationToEnd
 # Click vào 1 topic bất kỳ check icon audio
 - tapOn:
     below: "Daily Challenge"
@@ -23,6 +28,8 @@ appId: ${appId}
     text: ".*Core 1"
     optional: true
 
-- assertVisible: icon-Audio
-- tapOn: icon-Audio
+- assertVisible: 
+    id: game-audio-btn
+- tapOn: 
+    id: game-audio-btn
 - assertVisible: Audio Mode

@@ -8,7 +8,8 @@ appId: ${appId}
       - tapOn: Previous
 
 # 2.2 Check icon Submit màn game
-- tapOn: icon-Submit
+- tapOn: 
+    id: game-submit-btn
 - assertVisible: SUBMIT
 - tapOn: Confirm
 

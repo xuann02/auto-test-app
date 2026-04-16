@@ -1,8 +1,11 @@
 appId: ${appId}
 ---
-- launchApp
+- launchApp:
+    appId: ${appId}
 
-- tapOn: Tests
+- tapOn: 
+    text: "Tests.*"
+    id: home-test-tab-btn
 # 1. Check hiển thị Practice
 - assertVisible: Practice Tests
 - tapOn: See All

@@ -70,7 +70,8 @@ appId: ${appId}
       - runFlow: ../ClosePopup/CloseBadge.yaml
       - tapOn: "Next"
 
-- tapOn: icon-Submit
+- tapOn: 
+    id: game-submit-btn
 - assertVisible: SUBMIT
 - tapOn: Confirm
 

@@ -1,14 +1,18 @@
 appId: ${appId}
 ---
-- launchApp
-- tapOn: Tests
+- launchApp:
+    appId: ${appId}
+- tapOn: 
+    text: "Tests.*"
+    id: home-test-tab-btn
 # Check trạng thái hiển thi đã làm nhưng chưa Submit
 - tapOn: |-
     Take our diagnostic test to assess your current level and get a personalized study plan.
     Continue
 
 # Click icon Submit
-- tapOn: icon-Submit
+- tapOn: 
+    id: game-submit-btn
 - assertVisible: SUBMIT
 - tapOn: Confirm
 
@@ -16,7 +20,8 @@ appId: ${appId}
 - runFlow: ../ClosePopup/ClosePopup.yaml
 
 # back về tab Tests (button chưa sửa tên)
-- tapOn: mst-Back
+- tapOn: 
+    id: mst-Back
 
 # Check trạng thái hiển thị khi đã Submit
 - tapOn: |-

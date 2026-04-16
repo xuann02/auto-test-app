@@ -1,7 +1,10 @@
 appId: ${appId}
 ---
-- launchApp
-- tapOn: Tests
+- launchApp:
+    appId: ${appId}
+- tapOn: 
+    text: "Tests.*"
+    id: home-test-tab-btn
 
 - swipe:
     direction: UP

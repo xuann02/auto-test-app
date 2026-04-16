@@ -1,6 +1,7 @@
 appId: ${appId}
 ---
-- launchApp
+- launchApp:
+    appId: ${appId}
 # Login apple
 - assertVisible: Log In
 

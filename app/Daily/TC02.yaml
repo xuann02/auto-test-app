@@ -1,6 +1,10 @@
 appId: ${appId}
 ---
-- launchApp
+- launchApp:
+    appId: ${appId}
+- tapOn: 
+      text: "Study.*"
+      id: home-study-tab-btn
 - tapOn: Daily Challenge
 # Màn game + check button Next
 - repeat:

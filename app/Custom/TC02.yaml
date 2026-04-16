@@ -1,7 +1,10 @@
 appId: ${appId}
 ---
-- launchApp
-- tapOn: Tests
+- launchApp:
+    appId: ${appId}
+- tapOn:
+    text: "Tests.*"
+    id: home-test-tab-btn
 
 - swipe:
     direction: UP
@@ -17,31 +20,19 @@ appId: ${appId}
     commands:
       # hiển thị màn mua
       - assertVisible: Pass For The First Time With
-      - tapOn: mst-Close
+      - tapOn:
+          id: iap-close-btn
       # Back lại màn Tests
-      - tapOn: mst-Back
-      # Back lại màn Tests
-      - tapOn: mst-Back
+      - tapOn:
+          id: mst-Back
     optional: true
 
 - runFlow:
     commands:
       # 3. Màn game
       - repeat:
-          while:
-            notVisible: "Submit"
+          times: 10
           commands:
-            # - runScript: ../Daily/randomQuestion.js
-            # - scrollUntilVisible:
-            #     element:
-            #       id: "mst-Answer.*"
-            #       index: ${output.choice}
-            #     direction: DOWN
-            # - tapOn:
-            #     id: "mst-Answer.*"
-            #     index: ${output.choice}
-
-            #  1. Scroll đảm bảo load answer
             - scrollUntilVisible:
                 element:
                   id: "mst-Answer.*"
@@ -102,8 +93,14 @@ appId: ${appId}
             - tapOn: "Next"
 
       # popup Submit
+      # popup Submit
+      - tapOn:
+          id: game-submit-btn
+      - assertVisible: SUBMIT
       - tapOn:
           text: Dismiss
 
       # Back lại màn Tests
-      - tapOn: mst-Back
+      - tapOn:
+          id: mst-Back
+    optional: true

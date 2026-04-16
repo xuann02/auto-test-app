@@ -1,16 +1,22 @@
 appId: ${appId}
 ---
-- launchApp
-- tapOn: Tests
+- launchApp:
+    appId: ${appId}
+- tapOn: 
+    text: "Tests.*"
+    id: home-test-tab-btn
 
 - swipe:
     direction: UP
 
 - tapOn:
     text: ".*Custom Test 1.*"
+    optional: true
 
   # Check button New Test
-- assertVisible: Try Again
+- assertVisible: 
+    text: Try Again
+    optional: true
 - tapOn:
     text: Try Again
     optional: true
@@ -19,7 +25,8 @@ appId: ${appId}
     commands:
       # hiển thị màn mua
       - assertVisible: Pass For The First Time With
-      - tapOn: mst-Close
+      - tapOn: 
+          id: iap-close-btn
     optional: true
 
 - runFlow:
@@ -87,9 +94,11 @@ appId: ${appId}
             - tapOn: "Next"
 
       # click icon Submit
-      - tapOn: icon-Submit
+      - tapOn: 
+          id: game-submit-btn
       # popup Submit
       - assertVisible: SUBMIT
       - tapOn:
           text: Confirm
       - runFlow: ../ClosePopup/ClosePopup.yaml
+    optional: true

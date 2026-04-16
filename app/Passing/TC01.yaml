@@ -1,7 +1,10 @@
 appId: ${appId}
 ---
-- launchApp
-- tapOn: Study
+- launchApp:
+    appId: ${appId}
+- tapOn: 
+      text: "Study.*"
+      id: home-study-tab-btn
 - assertVisible:
     text: ".*Passing Probability.*"
 

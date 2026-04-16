@@ -1,7 +1,10 @@
 appId: ${appId}
 ---
-- launchApp
-- tapOn: Tests
+- launchApp:
+    appId: ${appId}
+- tapOn: 
+    text: "Tests.*"
+    id: home-test-tab-btn
 
 - swipe:
     direction: UP
@@ -27,7 +30,8 @@ appId: ${appId}
     commands:
       # hiển thị màn mua
       - assertVisible: Pass For The First Time With
-      - tapOn: mst-Close
+      - tapOn: 
+          id: iap-close-btn
     optional: true
 # 2. Màn game
 - runFlow:
@@ -99,18 +103,20 @@ appId: ${appId}
                 optional: true
 
       # popup Submit
-      - tapOn: icon-Submit
+      - tapOn: 
+          id: game-submit-btn
       - assertVisible: SUBMIT
       - tapOn:
           text: Dismiss
 
       # back lại màn Tests
-      - tapOn: mst-Back
+      - tapOn: 
+          id: mst-Back
       - repeat:
           while:
             visible: "Final Tests"
           commands:
             - tapOn:
-                text: "mst-Back"
+                id: mst-Back
                 optional: true
     optional: true

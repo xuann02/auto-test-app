@@ -159,6 +159,7 @@ def run_maestro(app_id, device_id):
     full_output = []
     flow_results = []
     current_flow = None
+    passed_notified = False
     
     flow_pattern = re.compile(r"Running\s+(.*\.yaml)")
 
@@ -190,11 +191,22 @@ def run_maestro(app_id, device_id):
             )
             send_notification(msg)
             flow_results = []
+            passed_notified = True
 
     process.wait()
     output_str = "".join(full_output)
 
-    if process.returncode != 0:
+    if process.returncode == 0:
+        if not passed_notified:
+            summary = "\n".join(flow_results) if flow_results else "Tất cả các flow đã PASS."
+            msg = (
+                f"🟢 **APP TEST PASSED** (Final)\n"
+                f"🆔 **App ID:** `{app_id}`\n"
+                f"📱 **Target Device:** `{device_id}`\n"
+                f"📊 **Results:**\n{summary}"
+            )
+            send_notification(msg)
+    else:
         print(f"\n❌ {device_id} kết thúc với lỗi!")
         category, explanation = classify_error(output_str)
         

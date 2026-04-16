@@ -1,7 +1,10 @@
 appId: ${appId}
 ---
-- launchApp
-- tapOn: Tests
+- launchApp:
+    appId: ${appId}
+- tapOn: 
+    text: "Tests.*"
+    id: home-test-tab-btn
 #  Check hiển thị Diagnostic khi bắt đầu
 - tapOn: |-
     Take our diagnostic test to assess your current level and get a personalized study plan.
@@ -79,6 +82,7 @@ appId: ${appId}
     text: Dismiss
 
 # Back về màn Tests
-- tapOn: mst-Back
+- tapOn: 
+    id: mst-Back
 
 - runFlow: ../ClosePopup/ClosePopup.yaml

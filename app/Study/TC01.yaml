@@ -1,7 +1,10 @@
 appId: ${appId}
 ---
-- launchApp
-- tapOn: Study
+- launchApp:
+    appId: ${appId}
+- tapOn: 
+      text: "Study.*"
+      id: home-study-tab-btn
 # Scroll lên topic đầu tiên
 - swipe:
     start: 30%, 50% # Điểm bắt đầu (tính theo % màn hình hoặc pixel)

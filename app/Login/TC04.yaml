@@ -1,6 +1,7 @@
 appId: ${appId}
 ---
-- launchApp
+- launchApp:
+    appId: ${appId}
 - tapOn: Study
 - assertVisible:
     id: icon-Menu

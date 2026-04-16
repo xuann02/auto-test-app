@@ -7,15 +7,21 @@ import sys
 # ================= CONFIGURATION =================
 # --- ANDROID ---
 APPS_DEVICE_1 = [
-    "com.sima.part",
-    "com.sima.accuplacertest",
-    "com.sima.pmp"
+  
+    "com.sima.fsot"
+
+    
+
+    
 ]
 
 APPS_DEVICE_2 = [
-    "com.sima.phlebotomy",
-    "com.sima.asvab",
-    "com.sima.hesia2test"
+    
+ 
+    "com.sima.fsot"
+  
+   
+   
 ]
 
 DEVICE_1 = "emulator-5554"

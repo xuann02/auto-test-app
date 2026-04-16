@@ -1,7 +1,8 @@
 appId: ${appId}
 ---
 # click icon Submit hiển thị popup Submit
-- tapOn: icon-Submit
+- tapOn: 
+    id: game-submit-btn
 - assertVisible: SUBMIT
 - tapOn: Confirm
 

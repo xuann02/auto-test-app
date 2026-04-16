@@ -1,7 +1,10 @@
 appId: ${appId}
 ---
-- launchApp
+- launchApp:
+    appId: ${appId}
 # Check button Daily + click
-- tapOn: Study
+- tapOn: 
+      text: "Study.*"
+      id: home-study-tab-btn
 - assertVisible: Daily Challenge
 - tapOn: Daily Challenge

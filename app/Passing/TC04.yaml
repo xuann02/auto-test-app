@@ -1,7 +1,10 @@
 appId: ${appId}
 ---
-- launchApp
-- tapOn: Study
+- launchApp:
+    appId: ${appId}
+- tapOn: 
+      text: "Study.*"
+      id: home-study-tab-btn
 # hiển thị màn passing
 - tapOn:
     text: ".*Passing Probability.*"
@@ -23,7 +26,8 @@ appId: ${appId}
 - runFlow:
     commands:
       - assertVisible: Pass For The First Time With
-      - tapOn: mst-Close
+      - tapOn: 
+          id: iap-close-btn
     optional: true
 
 - runFlow:
@@ -40,7 +44,7 @@ appId: ${appId}
       # 2. Màn game
       - repeat:
           while:
-            notVisible: "Submit"
+            notVisible: "SUBMIT"
           commands:
             #  1. Scroll đảm bảo load answer
             - scrollUntilVisible:
@@ -115,7 +119,8 @@ appId: ${appId}
             - tapOn: Previous
 
       # Check icon Submit
-      - tapOn: icon-Submit
+      - tapOn: 
+          id: game-submit-btn
       - assertVisible: SUBMIT
       - tapOn: Confirm
       # Nếu hiển thị popup thì tắt đi
@@ -145,21 +150,25 @@ appId: ${appId}
             - runFlow: ../ClosePopup/CloseBadge.yaml
             - tapOn: "Next"
       # Check icon Submit
-      - tapOn: icon-Submit
+      - tapOn: 
+          id: game-submit-btn
       - assertVisible: SUBMIT
       - tapOn: Confirm
       # Nếu hiển thị popup thì tắt đi
       - runFlow: ../ClosePopup/ClosePopup.yaml
       # 4. back về màn Passing topic
-      - tapOn: mst-Back
+      - tapOn: 
+          id: mst-Back
       # Nếu hiển thị popup thì tắt đi
       - runFlow: ../ClosePopup/ClosePopup.yaml
       # 4.1 back về màn Passing all
-      - tapOn: mst-Back
+      - tapOn: 
+          id: mst-Back
       # Nếu hiển thị popup thì tắt đi
       - runFlow: ../ClosePopup/ClosePopup.yaml
       # 4.2 back về màn home
-      - tapOn: mst-Back
+      - tapOn: 
+          id: mst-Back
       # Nếu hiển thị popup thì tắt đi
       - runFlow: ../ClosePopup/ClosePopup.yaml
 

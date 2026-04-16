@@ -19,7 +19,8 @@ appId: ${appId}
       - runFlow: ../ClosePopup/CloseBadge.yaml
       - tapOn: "Continue"
 
-- tapOn: mst-Back
+- tapOn: 
+    id: mst-Back
 - runFlow: ../ClosePopup/ClosePopup.yaml
 
 - assertVisible: Theory
