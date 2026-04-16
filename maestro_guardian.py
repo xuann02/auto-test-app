@@ -11,10 +11,26 @@ import time
 import socket
 import hashlib
 from datetime import datetime
-
 # ================= CONFIGURATION =================
 # 1. Cấu hình Discord Webhook
 WEBHOOK_URL = "https://discord.com/api/webhooks/1488793084434317332/CnGZdQrzLbLuSFd5eGpsZuOt8LlDD78AbHGND0hQ1r5vmI4qa9gQnBZ5IPeboZMx9ayt"
+
+# 2. Cấu hình Checklist Mapping (Maestro folder -> API module)
+CHECKLIST_MAPPING = {
+    "Diagnostic": "diagnostic",
+    "Final": "final_test",
+    "Login": "login",
+    "Audio": "audio",
+    "Custom": "home_custom_test",
+    "Daily": "learning",
+    "Practice": "learning",
+    "Study": "learning",
+    "Passing": "learning",
+    "Onboarding": "general_interface",
+    "Arena": "learning"
+}
+
+PORT_RANGES = {
 
 # Port ranges cho từng loại
 PORT_RANGES = {
@@ -106,6 +122,32 @@ def send_notification(message, image_path=None):
         except Exception as e:
             print(f"Lỗi Discord: {e}")
 
+def update_checklist_api(app_id, folder, status):
+    """Cập nhật trạng thái checklist lên dashboard."""
+    module = CHECKLIST_MAPPING.get(folder)
+    if not module:
+        return
+    
+    # Mapping app_id sang app_name (ví dụ: com.sima.asvab -> asvab)
+    app_name = app_id.split('.')[-1].replace('test', '')
+    url = f"https://hiepnxs-mac-mini.tailb780ce.ts.net/api/releases/app/{app_name}/checklist"
+    token = "abc-build-dashboard-secret-2026"
+    
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json"
+    }
+    
+    payload = {
+        "checklist": [{"module": module, "status": "pass" if status == "PASS" else "fail"}]
+    }
+    
+    try:
+        requests.patch(url, headers=headers, json=payload, timeout=10)
+        print(f"📡 API: Updated {module} for {app_name} -> {status}")
+    except Exception as e:
+        print(f"📡 API Error: {e}")
+
 def run_maestro(app_id, device_id):
     output_dir, debug_dir = prepare_dirs(device_id)
     driver_port = get_unique_port(device_id)
@@ -158,7 +200,7 @@ def run_maestro(app_id, device_id):
 
     full_output = []
     flow_results = []
-    current_flow = None
+    current_flow_path = None
     passed_notified = False
     
     flow_pattern = re.compile(r"Running\s+(.*\.yaml)")
@@ -171,15 +213,26 @@ def run_maestro(app_id, device_id):
         
         flow_match = flow_pattern.search(line)
         if flow_match:
-            current_flow = flow_match.group(1).split("/")[-1]
+            current_flow_path = flow_match.group(1)
             
-        if "✅" in line and current_flow:
-            if current_flow != "run_once.yaml" and current_flow != "appModul.yaml":
-                flow_results.append(f"✅ `{current_flow}`: PASS")
-            current_flow = None
-        elif "❌" in line and current_flow:
-            flow_results.append(f"❌ `{current_flow}`: FAILED")
-            current_flow = None
+        if "✅" in line and current_flow_path:
+            flow_name = current_flow_path.split("/")[-1]
+            if flow_name not in ["run_once.yaml", "appModul.yaml"]:
+                flow_results.append(f"✅ `{flow_name}`: PASS")
+                # Lấy folder name từ path (ví dụ: app/Daily/TC01.yaml -> Daily)
+                path_parts = current_flow_path.split("/")
+                if len(path_parts) >= 2:
+                    folder = path_parts[-2]
+                    update_checklist_api(app_id, folder, "PASS")
+            current_flow_path = None
+        elif "❌" in line and current_flow_path:
+            flow_name = current_flow_path.split("/")[-1]
+            flow_results.append(f"❌ `{flow_name}`: FAILED")
+            path_parts = current_flow_path.split("/")
+            if len(path_parts) >= 2:
+                folder = path_parts[-2]
+                update_checklist_api(app_id, folder, "FAIL")
+            current_flow_path = None
 
         if "✅ runFlow appModul.yaml" in line:
             summary = "\n".join(flow_results)
