@@ -30,8 +30,6 @@ CHECKLIST_MAPPING = {
     "Arena": "learning"
 }
 
-PORT_RANGES = {
-
 # Port ranges cho từng loại
 PORT_RANGES = {
     "ios_driver":    (8000, 8499),   # iOS XCTest driver
