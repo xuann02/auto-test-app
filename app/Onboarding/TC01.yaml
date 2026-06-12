@@ -1,10 +1,8 @@
 appId: ${appId}
 ---
 - launchApp:
-    appId: ${appId}
     clearState: true
 
-- waitForAnimationToEnd
 # 1. Start app
 - tapOn: Start Now
 
@@ -13,18 +11,21 @@ appId: ${appId}
 - runScript: randomChoice.js
 
 # 2.1 Không setup Exam
-- runFlow:
-    when:
-      true: ${output.choice == 0}
-    commands:
-      - tapOn: "I don't know"
+# - runFlow:
+#     when:
+#       true: ${output.choice == 0}
+#     commands:
+#       - tapOn: "I don't know"
+- tapOn:
+    text: ${output.targetText}
+    optional: true
 
 # 2.2 Setup Exam
-- runFlow:
-    when:
-      true: ${output.choice == 1}
-    commands:
-      - tapOn: Next
+# - runFlow:
+#     when:
+#       true: ${output.choice == 1}
+#     commands:
+#       - tapOn: Next
 
 # 3. Diagnostic
 - assertVisible: Diagnostic Test
@@ -76,24 +77,8 @@ appId: ${appId}
 #       - tapOn: Next
 
 # 4. Login
-- runFlow:
-    when:
-      visible: "Log In"
-    commands:
-      - runFlow:
-          when:
-            visible: "Skip"
-          commands:
-            - tapOn:
-                text: "Skip"
-                optional: true
-      - runFlow:
-          when:
-            visible: "Log In" # Nếu đã chuyển màn, chữ "Log In" biến mất, lệnh này sẽ bị bỏ qua
-          commands:
-            - tapOn:
-                text: "Not now"
-                optional: true
+- assertVisible: Log In
+- tapOn: Skip
 # - runScript: randomChoice.js
 
 # 4.1 Skip login
@@ -119,20 +104,25 @@ appId: ${appId}
 - assertVisible: |-
     Would You Like To Set
     Study Reminders?
-- runScript: randomChoice.js
-# 5.1 không setup
-- runFlow:
-    when:
-      true: ${output.choice == 0}
-    commands:
-      - tapOn: Not Now
+# # - runScript: randomChoice.js
+- runScript: randomChoice2.js
+# # 5.1 không setup
+# - runFlow:
+#     when:
+#       true: ${output.choice == 0}
+#     commands:
+#       - tapOn: Not Now
 
-# 5.2 Setup
-- runFlow:
-    when:
-      true: ${output.choice == 1}
-    commands:
-      - tapOn: Next
+# # 5.2 Setup
+# - runFlow:
+#     when:
+#       true: ${output.choice == 1}
+#     commands:
+#       - tapOn: Next
+
+- tapOn:
+    text: ${output.targetText}
+    optional: true
 # # 6. Vào màn Home
 - tapOn:
     text: Start Learning

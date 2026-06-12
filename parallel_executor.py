@@ -8,9 +8,10 @@ import sys
 # --- ANDROID ---
 APPS_DEVICE_1 = [
   
-    "com.sima.fsot"
-
-    
+    "com.sima.comptiaitf",
+    "com.sima.comptiacysa",
+    "com.sima.pl300",
+    "com.sima.comptiaproject"
 
     
 ]
@@ -18,7 +19,7 @@ APPS_DEVICE_1 = [
 APPS_DEVICE_2 = [
     
  
-    "com.sima.fsot"
+    "com.sima.pl300"
   
    
    

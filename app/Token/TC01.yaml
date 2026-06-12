@@ -3,6 +3,9 @@ appId: ${appId}
 - launchApp:
     appId: ${appId}
 - tapOn:
+    text: "Scrim"
+    optional: true
+- tapOn:
     text: "Study.*"
     id: home-study-tab-btn
 - assertVisible:

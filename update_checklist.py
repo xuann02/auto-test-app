@@ -7,7 +7,7 @@ def update_checklist(app_id, module, status):
     # Tạm thời lấy phần cuối của app_id làm app_name, hoặc bạn có thể tùy chỉnh thêm mapping ở đây
     app_name = app_id.split('.')[-1].replace('test', '')
     
-    url = f"https://hiepnxs-mac-mini.tailb780ce.ts.net/api/releases/app/{app_name}/checklist"
+    url = f"https://auto-build.abc-elearning.org/api/releases/app/{app_name}/checklist"
     token = "abc-build-dashboard-secret-2026"
     
     headers = {

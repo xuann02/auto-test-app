@@ -1,6 +1,6 @@
 appId: ${APP_ID}
 ---
-- clearState: ${APP_ID}
+# - clearState: ${APP_ID}
 - launchApp:
     appId: ${APP_ID}
 - runFlow:
