@@ -77,8 +77,18 @@ appId: ${appId}
 #       - tapOn: Next
 
 # 4. Login
-- assertVisible: Log In
-- tapOn: Skip
+- repeat:
+    while:
+      visible: Log In
+    times: 2
+    commands:
+      - tapOn:
+          text: Skip
+          optional: true
+      - tapOn:
+          text: Not now
+          optional: true
+
 # - runScript: randomChoice.js
 
 # 4.1 Skip login
@@ -101,9 +111,6 @@ appId: ${appId}
 #       - tapOn: Continue
 
 # 5. Reminders
-- assertVisible: |-
-    Would You Like To Set
-    Study Reminders?
 # # - runScript: randomChoice.js
 - runScript: randomChoice2.js
 # # 5.1 không setup

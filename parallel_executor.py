@@ -6,13 +6,14 @@ import sys
 
 # ================= CONFIGURATION =================
 # --- ANDROID ---
-APPS_DEVICE_1 = [
-  
-    "com.sima.comptiaitf",
-    "com.sima.comptiacysa",
+APPS_DEVICE_1 = [ 
+    "com.sima.nce",
+    "com.sima.mblextest",
+    "com.sima.ptce",
     "com.sima.pl300",
-    "com.sima.comptiaproject"
-
+    "com.sima.nasmcpt",
+    "com.sima.wonderlic"
+    
     
 ]
 
